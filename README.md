@@ -7,17 +7,26 @@
 Install via [npm package](https://www.npmjs.com/package/mkenum):
 
 ```bash
-yarn add mkenum
+npm i mkenum
 ```
 
 ## Usage
 
 ```typescript
 import makeEnum, {type IEnum} from 'mkenum'
-// or
-const makeEnum = require('mkenum')
 
-const Env = makeEnum('a', 'b', 'c') // type {a: 'a', b: 'b', c: 'c'}
-const a = Env.a // type 'a'
-type EnvEnum = IEnum<typeof Env> // type 'a' | 'b' | 'c'
+const Env = makeEnum('dev', 'stg', 'prod') // return {dev: 'dev', stg: 'stg', prod: 'prod'}
+type Env = typeof Env.$ // type 'dev' | 'stg' | 'prod'
+const dev = Env.dev // type 'dev'
 ```
+
+## Caveats
+
+- `.$` on the returned object is type-only. It exists in the type signature for convenience (`typeof Env.$`), but there is no concrete value at runtime — accessing `Env.$` will return `undefined`.
+
+- If `'$'` is one of the enum values, `typeof Env.$` resolves to the literal type `'$'` instead of the union of all values. In that case, derive the union with `keyof typeof` instead:
+
+  ```typescript
+  const Env = makeEnum('$', 'dev', 'prod')
+  type Env = typeof Env[keyof typeof Env] // type '$' | 'dev' | 'prod'
+  ```

@@ -1,9 +1,5 @@
-type IEnumObject<T extends string> = {
-	[key in T]: key
-}
 export default function makeEnum<T extends string>(
 	...values: T[]
 ) {
-	return Object.fromEntries(values.map(value => [value, value])) as IEnumObject<T>
+	return Object.fromEntries(values.map(value => [value, value])) as {[k in T]: k} & {$: T}
 }
-export type IEnum<T> = T[keyof T]
